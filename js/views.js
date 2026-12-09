@@ -94,7 +94,7 @@ export function renderTopbar(state, ses) {
   if (vl) vl.textContent = ses.view === '3d' ? 'عرض 2D' : 'دخول المكتب 3D';
 }
 
-export function renderSaveChip(mode, dirty) {
+export function renderSaveChip(mode, dirty, denied) {
   const el = document.getElementById('saveState');
   if (!el) return;
   if (mode === 'loading') {
@@ -103,6 +103,10 @@ export function renderSaveChip(mode, dirty) {
   }
   if (dirty) {
     el.innerHTML = '<span class="dot" style="background:#e0a33e"></span> جاري الحفظ';
+    return;
+  }
+  if (denied) {
+    el.innerHTML = '<span class="dot" style="background:#e0563e"></span> التعديل متاح بعد تسجيل الدخول';
     return;
   }
   if (mode === 'cloud') {
