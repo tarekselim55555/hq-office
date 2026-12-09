@@ -82,10 +82,14 @@ export function createOffice(canvas, opts) {
   grid.material.opacity = 0.55;
   shell.add(grid);
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f1725, roughness: 0.95, metalness: 0.02 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x16223a, roughness: 0.92, metalness: 0.03 });
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(30.4, 5.2, 0.35), wallMat);
   backWall.position.set(0, 2.35, -12.15);
   shell.add(backWall);
+
+  const wallStrip = new THREE.Mesh(new THREE.BoxGeometry(30.4, 0.09, 0.12), new THREE.MeshBasicMaterial({ color: 0x2f4a72 }));
+  wallStrip.position.set(0, 4.98, -11.95);
+  shell.add(wallStrip);
 
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x1b2740, roughness: 0.7, metalness: 0.1 });
   const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.5, 23.4), trimMat);
@@ -467,20 +471,25 @@ export function createOffice(canvas, opts) {
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   }
 
-  const ROOM_CORNERS = (() => {
-    const out = [];
-    for (const x of [-15.6, 15.6]) for (const y of [-0.2, 4.6]) for (const z of [-12.6, 11.4]) out.push(new THREE.Vector3(x, y, z));
-    return out;
-  })();
+  const FRAME_PTS = [];
+  for (const x of [-15.2, 15.2]) {
+    FRAME_PTS.push(new THREE.Vector3(x, 5.2, -12.15));
+    FRAME_PTS.push(new THREE.Vector3(x, 0, -12.15));
+    FRAME_PTS.push(new THREE.Vector3(x, 0, 11.2));
+  }
 
-  function projectedExtent() {
-    let m = 0;
+  function frameMetrics() {
+    cam.theta = goal.theta; cam.phi = goal.phi; cam.radius = goal.radius; cam.target.copy(goal.target);
+    applyCamera();
     const v = new THREE.Vector3();
-    for (const c of ROOM_CORNERS) {
-      v.copy(c).project(camera);
-      m = Math.max(m, Math.abs(v.x), Math.abs(v.y));
+    let ymin = 1e9, ymax = -1e9, xmax = 0;
+    for (const p of FRAME_PTS) {
+      v.copy(p).project(camera);
+      if (v.y < ymin) ymin = v.y;
+      if (v.y > ymax) ymax = v.y;
+      if (Math.abs(v.x) > xmax) xmax = Math.abs(v.x);
     }
-    return m;
+    return { span: ymax - ymin, mid: (ymin + ymax) / 2, xmax };
   }
 
   let lastPortrait = null;
@@ -489,8 +498,23 @@ export function createOffice(canvas, opts) {
     const portrait = (w / h) < 0.85;
     lastPortrait = portrait;
     if (portrait) {
-      goal.theta = 0; goal.phi = 0.95; goal.radius = 46;
-      goal.target.set(0, 1.7, -3.6);
+      goal.theta = 0; goal.phi = 0.88;
+      goal.target.set(0, 1.2, -1.0);
+      goal.radius = 40;
+      const spanTarget = 1.62, xTarget = 1.12;
+      for (let pass = 0; pass < 3; pass++) {
+        let lo = 8, hi = 150;
+        for (let i = 0; i < 24; i++) {
+          goal.radius = (lo + hi) / 2;
+          const m = frameMetrics();
+          const score = Math.max(m.span / spanTarget, m.xmax / xTarget);
+          if (score > 1) lo = goal.radius; else hi = goal.radius;
+        }
+        goal.radius = (lo + hi) / 2;
+        const m = frameMetrics();
+        if (Math.abs(m.mid) < 0.015) break;
+        goal.target.z -= m.mid * goal.radius * 0.6;
+      }
     } else {
       goal.theta = 0; goal.phi = 0.72; goal.radius = 28;
       goal.target.set(0, 0.5, -1.4);
