@@ -1,12 +1,12 @@
-import { CONFIG, store, session, esc, todayStr, STATUS, PERSON_STATUS, KIND, uid, fmtDate, relTime } from './core.js?v=8';
-import { seedState, day } from './seed.js?v=8';
+import { CONFIG, store, session, esc, todayStr, STATUS, PERSON_STATUS, KIND, uid, fmtDate, relTime } from './core.js?v=9';
+import { seedState, day } from './seed.js?v=9';
 import {
   deptOf, personOf, projectOf, deptName, personName, visibleTasks, canEdit, canStatus,
   renderTopbar, renderSaveChip, renderNav, render2D, kindChip
-} from './views.js?v=8';
-import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=8';
-import { settingsPanel, personForm, deptForm } from './settings.js?v=8';
-import { createOffice } from './scene.js?v=8';
+} from './views.js?v=9';
+import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=9';
+import { settingsPanel, personForm, deptForm } from './settings.js?v=9';
+import { createOffice } from './scene.js?v=9';
 
 const panelEl = document.getElementById('panel');
 const view2dEl = document.getElementById('view2d');
