@@ -472,24 +472,19 @@ export function createOffice(canvas, opts) {
   }
 
   let lastPortrait = null;
-  function fitCamera(margin) {
-    const m = margin || 0.95;
+  function fitCamera() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     const portrait = (w / h) < 0.85;
     lastPortrait = portrait;
-    goal.theta = portrait ? Math.PI / 2 : 0;
-    goal.phi = portrait ? 0.88 : 0.72;
-    goal.target.set(0, 1.3, -0.6);
-    cam.theta = goal.theta; cam.phi = goal.phi; cam.target.copy(goal.target);
-    let lo = 10, hi = 90;
-    for (let i = 0; i < 26; i++) {
-      const mid = (lo + hi) / 2;
-      cam.radius = mid;
-      applyCamera();
-      if (projectedExtent() > m) lo = mid; else hi = mid;
+    if (portrait) {
+      goal.theta = 0; goal.phi = 0.95; goal.radius = 46;
+      goal.target.set(0, 1.7, -3.6);
+    } else {
+      goal.theta = 0; goal.phi = 0.72; goal.radius = 28;
+      goal.target.set(0, 0.5, -1.4);
     }
-    cam.radius = hi;
-    goal.radius = hi;
+    cam.theta = goal.theta; cam.phi = goal.phi; cam.radius = goal.radius;
+    cam.target.copy(goal.target);
     applyCamera();
   }
 
