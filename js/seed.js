@@ -139,7 +139,7 @@ export function seedState() {
       lastUpdate: { text: 'خطة الشهر الجاي تحت المراجعة', at: now }
     },
     {
-      id: 'gawdat', name: 'مو جودت', title: 'مستشار (شخصية افتراضية)', deptId: 'mgmt', kind: 'advisor', status: 'ready',
+      id: 'gawdat', name: 'مو جودات', title: 'مستشار (شخصية افتراضية)', deptId: 'mgmt', kind: 'advisor', status: 'ready',
       responsibilities: ['رأي في اجتماعات القرار'],
       deliverables: [],
       note: 'شخصية مستشار داخلية للاجتماعات. مش الشخص الحقيقي ومش بتتكلم باسمه.',
