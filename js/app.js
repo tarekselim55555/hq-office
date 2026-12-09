@@ -1,12 +1,12 @@
-import { CONFIG, store, session, esc, todayStr, STATUS, PERSON_STATUS, KIND, uid, fmtDate, relTime } from './core.js?v=13';
-import { seedState, day } from './seed.js?v=13';
+import { CONFIG, store, session, auth, esc, todayStr, STATUS, PERSON_STATUS, KIND, uid, fmtDate, relTime } from './core.js?v=14';
+import { seedState, day } from './seed.js?v=14';
 import {
   deptOf, personOf, projectOf, deptName, personName, visibleTasks, canEdit, canStatus,
   renderTopbar, renderSaveChip, renderNav, render2D, kindChip
-} from './views.js?v=13';
-import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=13';
-import { settingsPanel, personForm, deptForm } from './settings.js?v=13';
-import { createOffice } from './scene.js?v=13';
+} from './views.js?v=14';
+import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=14';
+import { settingsPanel, personForm, deptForm } from './settings.js?v=14';
+import { createOffice } from './scene.js?v=14';
 
 const panelEl = document.getElementById('panel');
 const view2dEl = document.getElementById('view2d');
@@ -380,11 +380,81 @@ document.getElementById('roleSel').addEventListener('change', (e) => {
   else toast(`العرض بقى بدور: ${session.role === 'owner' ? 'المالك' : session.role === 'team' ? 'فريق' : 'عميل'}`);
 });
 
+/* ---------- حساب المالك ---------- */
+function authButtonLabel() {
+  const b = document.querySelector('#btnAuth span');
+  if (b) b.textContent = auth.signedIn ? 'الحساب' : 'دخول';
+}
+
+function authPanel() {
+  if (auth.signedIn) {
+    return `<div class="panel-head">
+      <div><h2>الحساب</h2><div class="sub">${esc(auth.who || '')}</div></div>
+      <button class="panel-close" data-act="close">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="card"><div class="small">إنت داخل كمالك. أي تعديل بيتحفظ على السيرفر فورًا.</div></div>
+      <button class="btn" id="btnSignOut" style="margin-top:10px">تسجيل الخروج</button>
+    </div>`;
+  }
+  return `<div class="panel-head">
+    <div><h2>تسجيل الدخول</h2><div class="sub">للمالك فقط</div></div>
+    <button class="panel-close" data-act="close">×</button>
+  </div>
+  <div class="panel-body">
+    <div class="card"><div class="small">المكتب مقروء للزوار. التعديل والحفظ محتاج تسجيل دخول المالك. هنبعتلك رابط على إيميلك، تدوس عليه وترجع هنا.</div></div>
+    <form data-form="send-link" style="margin-top:10px">
+      <label class="field"><span>الإيميل</span><input type="email" name="email" value="${esc(auth.who || '')}" required autocomplete="email"></label>
+      <button class="btn primary" type="submit" style="margin-top:8px">ابعت رابط الدخول</button>
+    </form>
+  </div>`;
+}
+
+function openAuth() { openPanel(authPanel(), { kind: 'auth', id: 'auth' }); authButtonLabel(); }
+
+document.getElementById('btnAuth').addEventListener('click', openAuth);
+
+document.addEventListener('click', async (e) => {
+  const out = e.target.closest('#btnSignOut');
+  if (!out) return;
+  await auth.signOut();
+  toast('خرجت من الحساب');
+  authButtonLabel();
+  renderSaveChip(store.mode, false, false);
+  closePanel();
+});
+
+document.addEventListener('submit', async (e) => {
+  const form = e.target.closest('form[data-form="send-link"]');
+  if (!form) return;
+  e.preventDefault();
+  const email = (form.querySelector('input[name="email"]') || {}).value || '';
+  const btn = form.querySelector('button');
+  if (btn) { btn.disabled = true; btn.textContent = 'بنبعت...'; }
+  try {
+    await auth.sendLink(email.trim());
+    openPanel(`<div class="panel-head"><div><h2>شوف إيميلك</h2><div class="sub">${esc(email.trim())}</div></div><button class="panel-close" data-act="close">×</button></div>
+      <div class="panel-body"><div class="card"><div class="small">بعتنالك رابط دخول. افتحه من نفس الجهاز وهترجع هنا داخلة تلقائيًا.</div></div></div>`, { kind: 'auth', id: 'auth' });
+  } catch (err) {
+    toast('مش قادر أبعت الرابط: ' + err.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = 'ابعت رابط الدخول'; }
+  }
+});
+
+auth.on(() => {
+  authButtonLabel();
+  renderSaveChip(store.mode, store.dirty, store.denied && !auth.signedIn);
+  if (auth.signedIn) { store.denied = false; store.mode = 'cloud'; store.saveNow(); }
+});
+
 /* ---------- boot ---------- */
 async function boot() {
   session.load();
+  await auth.fromUrl();
+  if (!auth.signedIn && auth.refresh) await auth.refreshSession();
   const state = await store.load(seedState);
-  renderSaveChip(store.mode, false);
+  authButtonLabel();
+  renderSaveChip(store.mode, false, store.denied && !auth.signedIn);
   try {
     office = createOffice(document.getElementById('scene'), {
       onPick: (type, id) => {
@@ -405,8 +475,11 @@ async function boot() {
   setView(session.view === '3d' && office ? '3d' : '2d');
   rerenderAll();
   store.on((evt) => {
-    if (evt === 'saving') renderSaveChip(store.mode, true);
-    if (evt === 'saved') renderSaveChip(store.mode, false);
+    if (evt === 'saving') renderSaveChip(store.mode, true, store.denied && !auth.signedIn);
+    if (evt === 'saved') {
+      renderSaveChip(store.mode, false, store.denied && !auth.signedIn);
+      if (store.denied && !auth.signedIn) toast('التعديل مش بيتحفظ على السيرفر. سجّل دخول المالك.', true);
+    }
     if (evt === 'remote') { rerenderAll(); toast('فيه تحديث من جهاز تاني'); }
   });
   setInterval(() => {
