@@ -5,6 +5,93 @@ export const CONFIG = {
   rowId: 'hq'
 };
 
+/* ---------- الدخول بحساب المالك (رابط إيميل) ---------- */
+const AUTH_KEY = 'hq-office-auth-v1';
+
+export const auth = {
+  access: null, refresh: null, email: null, expires: 0,
+  listeners: [],
+  on(fn) { this.listeners.push(fn); },
+  emit() { this.listeners.forEach((f) => { try { f(this); } catch (e) {} }); },
+  get signedIn() { return !!this.access && Date.now() < (this.expires - 10000); },
+  load() {
+    try {
+      const raw = localStorage.getItem(AUTH_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        this.access = s.access || null; this.refresh = s.refresh || null;
+        this.email = s.email || null; this.expires = s.expires || 0;
+      }
+    } catch (e) {}
+    return this;
+  },
+  persist() {
+    try {
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ access: this.access, refresh: this.refresh, email: this.email, expires: this.expires }));
+    } catch (e) {}
+  },
+  clear() { this.access = null; this.refresh = null; this.email = null; this.expires = 0; localStorage.removeItem(AUTH_KEY); },
+  headers() {
+    return { apikey: CONFIG.supabaseKey, Authorization: 'Bearer ' + (this.signedIn ? this.access : CONFIG.supabaseKey) };
+  },
+  async sendLink(email) {
+    const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/otp`, {
+      method: 'POST',
+      headers: { apikey: CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: true })
+    });
+    if (!res.ok) {
+      let msg = 'HTTP ' + res.status;
+      try { const j = await res.json(); msg = j.msg || j.message || j.error_description || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    return true;
+  },
+  async fromUrl() {
+    const hash = location.hash || '';
+    if (!/[#&]access_token=/.test(hash)) return false;
+    const p = new URLSearchParams(hash.replace(/^#/, ''));
+    this.access = p.get('access_token');
+    this.refresh = p.get('refresh_token');
+    const exp = parseInt(p.get('expires_in') || '3600', 10);
+    this.expires = Date.now() + exp * 1000;
+    await this.fetchWho();
+    this.persist();
+    history.replaceState(null, '', location.pathname + location.search);
+    this.emit();
+    return true;
+  },
+  async fetchWho() {
+    try {
+      const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/user`, { headers: { apikey: CONFIG.supabaseKey, Authorization: 'Bearer ' + this.access } });
+      if (res.ok) { const u = await res.json(); this.email = u.email || ''; }
+    } catch (e) {}
+  },
+  async refreshSession() {
+    if (!this.refresh) return false;
+    try {
+      const res = await fetch(`${CONFIG.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: this.refresh })
+      });
+      if (!res.ok) { this.clear(); this.emit(); return false; }
+      const j = await res.json();
+      this.access = j.access_token;
+      this.refresh = j.refresh_token || this.refresh;
+      this.expires = Date.now() + (j.expires_in || 3600) * 1000;
+      if (j.user && j.user.email) this.email = j.user.email;
+      this.persist(); this.emit();
+      return true;
+    } catch (e) { return false; }
+  },
+  async signOut() {
+    try { await fetch(`${CONFIG.supabaseUrl}/auth/v1/logout`, { method: 'POST', headers: { apikey: CONFIG.supabaseKey, Authorization: 'Bearer ' + this.access } }); } catch (e) {}
+    this.clear(); this.emit();
+  }
+};
+auth.load();
+
 const LOCAL_KEY = 'hq-office-state-v1';
 const SESSION_KEY = 'hq-office-session-v1';
 
@@ -83,10 +170,7 @@ export const store = {
   emit(evt) { this.listeners.forEach((f) => f(evt)); },
 
   async load(seedFn) {
-    const headers = {
-      apikey: CONFIG.supabaseKey,
-      Authorization: `Bearer ${CONFIG.supabaseKey}`
-    };
+    const headers = auth.headers();
     try {
       const res = await fetch(
         `${CONFIG.supabaseUrl}/rest/v1/office_state?id=eq.${CONFIG.rowId}&select=state,updated_at`,
@@ -133,8 +217,7 @@ export const store = {
       const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/office_state`, {
         method: 'POST',
         headers: {
-          apikey: CONFIG.supabaseKey,
-          Authorization: `Bearer ${CONFIG.supabaseKey}`,
+          ...auth.headers(),
           'Content-Type': 'application/json',
           Prefer: 'resolution=merge-duplicates,return=representation'
         },
@@ -144,8 +227,16 @@ export const store = {
           updated_at: new Date().toISOString()
         }])
       });
+      if (res.status === 401 || res.status === 403) {
+        this.denied = true;
+        this.dirty = false;
+        this.mode = 'local';
+        this.emit('saved', 'denied');
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       this.dirty = false;
+      this.denied = false;
       this.mode = 'cloud';
       this.emit('saved', 'cloud');
     } catch (err) {
@@ -160,7 +251,7 @@ export const store = {
     try {
       const res = await fetch(
         `${CONFIG.supabaseUrl}/rest/v1/office_state?id=eq.${CONFIG.rowId}&select=state,updated_at`,
-        { headers: { apikey: CONFIG.supabaseKey, Authorization: `Bearer ${CONFIG.supabaseKey}` } }
+        { headers: auth.headers() }
       );
       if (!res.ok) return false;
       const rows = await res.json();
