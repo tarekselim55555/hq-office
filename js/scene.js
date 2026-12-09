@@ -488,6 +488,8 @@ export function createOffice(canvas, opts) {
     applyCamera();
   }
 
+  try { window.__officeCam = { goal, cam, applyCamera, fitCamera, canvas }; } catch (e) {}
+
   /* ---------- camera control ---------- */
   let dragging = false, lastX = 0, lastY = 0, moved = 0;
   let pinchDist = 0;
