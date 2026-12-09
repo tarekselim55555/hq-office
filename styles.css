@@ -230,7 +230,6 @@ textarea{resize:vertical;min-height:62px;line-height:1.5}
   .btn{padding:8px 10px}
   .btn.keep-lbl .lbl{display:inline}
   #panel{width:100%;border-inline-end:0}
-  #map-mini{width:104px;padding:6px}
   #map-mini .map-title{display:none}
   .map-grid{gap:3px}
   .map-cell{font-size:9px;padding:4px 2px}
