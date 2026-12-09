@@ -33,8 +33,20 @@ export function createOffice(canvas, opts) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x080d16);
-  scene.fog = new THREE.Fog(0x080d16, 42, 78);
+  scene.fog = new THREE.Fog(0x0a1220, 46, 96);
+  scene.background = (() => {
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 512;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 512);
+    grd.addColorStop(0, '#0d1728');
+    grd.addColorStop(0.55, '#0a1220');
+    grd.addColorStop(1, '#070b12');
+    g.fillStyle = grd; g.fillRect(0, 0, 4, 512);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
   const cam = { theta: 0, phi: 0.72, radius: 28, target: new THREE.Vector3(0, 0.5, -1.4) };
@@ -64,7 +76,7 @@ export function createOffice(canvas, opts) {
   floor.position.set(0, -0.26, -0.5);
   shell.add(floor);
 
-  const grid = new THREE.GridHelper(30, 20, 0x22314b, 0x18233a);
+  const grid = new THREE.GridHelper(64, 42, 0x1e2b42, 0x141e30);
   grid.position.set(0, -0.005, -0.5);
   grid.material.transparent = true;
   grid.material.opacity = 0.55;
@@ -488,7 +500,7 @@ export function createOffice(canvas, opts) {
     applyCamera();
   }
 
-  try { window.__officeCam = { goal, cam, applyCamera, fitCamera, canvas }; } catch (e) {}
+  try { window.__officeCam = { goal, cam, applyCamera, fitCamera, canvas, scene, renderer }; } catch (e) {}
 
   /* ---------- camera control ---------- */
   let dragging = false, lastX = 0, lastY = 0, moved = 0;
