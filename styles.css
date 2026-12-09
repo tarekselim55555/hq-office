@@ -214,7 +214,12 @@ textarea{resize:vertical;min-height:62px;line-height:1.5}
 
 /* ---------- mobile ---------- */
 @media (max-width:760px){
-  .brand-name{max-width:42vw;font-size:14px}
+  .brand-name{max-width:32vw;font-size:13.5px}
+  #saveState{font-size:0;padding:7px 8px;gap:0}
+  #saveState .dot{width:8px;height:8px}
+  #map-mini{width:118px}
+  .btn{padding:7px 9px;font-size:12.5px}
+  .tb-actions{gap:5px}
   .topbar{flex-wrap:nowrap;gap:8px;padding:9px 10px}
   .tb-actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tb-actions::-webkit-scrollbar{display:none}
