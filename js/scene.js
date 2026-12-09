@@ -452,6 +452,7 @@ export function createOffice(canvas, opts) {
     camera.position.setFromSpherical(sp).add(cam.target);
     camera.lookAt(cam.target);
     camera.updateMatrixWorld(true);
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   }
 
   const ROOM_CORNERS = (() => {
@@ -480,7 +481,7 @@ export function createOffice(canvas, opts) {
     goal.phi = portrait ? 0.88 : 0.72;
     goal.target.set(0, 1.3, -0.6);
     cam.theta = goal.theta; cam.phi = goal.phi; cam.target.copy(goal.target);
-    let lo = 10, hi = 140;
+    let lo = 10, hi = 90;
     for (let i = 0; i < 26; i++) {
       const mid = (lo + hi) / 2;
       cam.radius = mid;
