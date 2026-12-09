@@ -443,11 +443,53 @@ export function createOffice(canvas, opts) {
     goal.radius = radius;
   }
 
-  function resetView() {
-    goal.target.set(0, 0.5, -1.4);
-    goal.radius = 28;
-    goal.phi = 0.72;
-    goal.theta = 0;
+  function resetView() { fitCamera(); }
+
+
+  /* ---------- framing ---------- */
+  function applyCamera() {
+    const sp = new THREE.Spherical(cam.radius, cam.phi, cam.theta);
+    camera.position.setFromSpherical(sp).add(cam.target);
+    camera.lookAt(cam.target);
+    camera.updateMatrixWorld(true);
+  }
+
+  const ROOM_CORNERS = (() => {
+    const out = [];
+    for (const x of [-15.6, 15.6]) for (const y of [-0.2, 4.6]) for (const z of [-12.6, 11.4]) out.push(new THREE.Vector3(x, y, z));
+    return out;
+  })();
+
+  function projectedExtent() {
+    let m = 0;
+    const v = new THREE.Vector3();
+    for (const c of ROOM_CORNERS) {
+      v.copy(c).project(camera);
+      m = Math.max(m, Math.abs(v.x), Math.abs(v.y));
+    }
+    return m;
+  }
+
+  let lastPortrait = null;
+  function fitCamera(margin) {
+    const m = margin || 0.95;
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    const portrait = (w / h) < 0.85;
+    lastPortrait = portrait;
+    goal.theta = portrait ? Math.PI / 2 : 0;
+    goal.phi = portrait ? 0.88 : 0.72;
+    goal.target.set(0, 1.3, -0.6);
+    cam.theta = goal.theta; cam.phi = goal.phi; cam.target.copy(goal.target);
+    let lo = 10, hi = 140;
+    for (let i = 0; i < 26; i++) {
+      const mid = (lo + hi) / 2;
+      cam.radius = mid;
+      applyCamera();
+      if (projectedExtent() > m) lo = mid; else hi = mid;
+    }
+    cam.radius = hi;
+    goal.radius = hi;
+    applyCamera();
   }
 
   /* ---------- camera control ---------- */
@@ -545,6 +587,8 @@ export function createOffice(canvas, opts) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const p = (w / h) < 0.85;
+    if (lastPortrait !== p) fitCamera();
   }
   window.addEventListener('resize', resize);
 
@@ -555,9 +599,7 @@ export function createOffice(canvas, opts) {
     cam.phi += (goal.phi - cam.phi) * 0.1;
     cam.radius += (goal.radius - cam.radius) * 0.1;
     cam.target.lerp(goal.target, 0.1);
-    const sp = new THREE.Spherical(cam.radius, cam.phi, cam.theta);
-    camera.position.setFromSpherical(sp).add(cam.target);
-    camera.lookAt(cam.target);
+    applyCamera();
 
     avatarGroups.forEach((g) => {
       const bob = g.userData.bob || 0;
@@ -574,11 +616,7 @@ export function createOffice(canvas, opts) {
   }
 
   resize();
-  const aspect0 = canvas.getBoundingClientRect().width / Math.max(canvas.getBoundingClientRect().height, 1);
-  if (aspect0 < 0.8) {
-    cam.radius = 44; goal.radius = 44; cam.phi = 0.78; goal.phi = 0.78;
-    cam.target.set(0, 1.2, -2); goal.target.set(0, 1.2, -2);
-  }
+  fitCamera();
   tick();
 
   return { build, setSelected, focusZone, resetView, resize, dispose() { renderer.dispose(); } };
