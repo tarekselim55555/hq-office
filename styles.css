@@ -217,7 +217,7 @@ textarea{resize:vertical;min-height:62px;line-height:1.5}
   .brand-name{max-width:52vw;font-size:14px}
   #saveState{font-size:0;padding:7px 8px;gap:0}
   #saveState .dot{width:8px;height:8px}
-  #map-mini{width:118px}
+  #map-mini{display:none}
   .btn{padding:7px 9px;font-size:12.5px}
   .tb-actions{gap:5px}
   .topbar{flex-wrap:wrap;gap:6px 8px;padding:8px 10px}
