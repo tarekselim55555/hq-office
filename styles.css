@@ -234,7 +234,8 @@ textarea{resize:vertical;min-height:62px;line-height:1.5}
   .map-grid{gap:3px}
   .map-cell{font-size:9px;padding:4px 2px}
   .stage-hint{display:none}
-  #quicknav{justify-content:flex-start;padding:0 10px}
+  #quicknav{flex-wrap:wrap;justify-content:center;row-gap:5px;padding:0 8px 2px;overflow-x:visible}
+  .nav-chip{font-size:11.5px;padding:5px 9px}
   .board-cols{grid-template-columns:1fr}
 }
 @media (min-width:761px){
