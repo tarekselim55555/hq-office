@@ -275,13 +275,13 @@ export function createOffice(canvas, opts) {
       const members = (state.people || []).filter((x) => x.deptId === dep.id);
       const openTasks = (state.tasks || []).filter((t) => t.deptId === dep.id && t.status !== 'done');
       const lb = label(dep.name, { fs: 32, scale: 0.007, border: dep.color, color: '#f2f6fd' });
-      lb.position.set(0, 2.9, -d * 0.1);
+      lb.position.set(0, 3.35, -d * 0.1);
       g.add(lb);
 
       const cnt = label(`${members.length} أفراد · ${openTasks.length} مهام مفتوحة`, {
         fs: 24, scale: 0.0062, bg: 'rgba(9,14,24,0.6)'
       });
-      cnt.position.set(0, 2.5, -d * 0.1);
+      cnt.position.set(0, 2.98, -d * 0.1);
       g.add(cnt);
 
       const spots = avatarSpots(members.length, w, d);
@@ -325,7 +325,7 @@ export function createOffice(canvas, opts) {
 
     // meeting room
     const meet = new THREE.Group();
-    meet.position.set(9.9, 0, 6.0);
+    meet.position.set(8.9, 0, 5.4);
     const meetPlate = new THREE.Mesh(
       new THREE.BoxGeometry(7.4, 0.06, 5.8),
       new THREE.MeshStandardMaterial({ color: 0x1a1630, transparent: true, opacity: 0.75, roughness: 0.9 })
@@ -430,7 +430,7 @@ export function createOffice(canvas, opts) {
 
   function focusZone(id) {
     if (id === 'reception') return flyTo(new THREE.Vector3(0, 0.8, 6.0), 16);
-    if (id === 'meeting') return flyTo(new THREE.Vector3(9.9, 0.8, 6.0), 17);
+    if (id === 'meeting') return flyTo(new THREE.Vector3(8.9, 0.8, 5.4), 15);
     if (id === 'today') return flyTo(new THREE.Vector3(-7.4, 2.2, -9.5), 17);
     const i = (state.departments || []).findIndex((d) => d.id === id);
     if (i < 0) return;
@@ -574,6 +574,10 @@ export function createOffice(canvas, opts) {
   }
 
   resize();
+  const aspect0 = canvas.getBoundingClientRect().width / Math.max(canvas.getBoundingClientRect().height, 1);
+  if (aspect0 < 0.8) {
+    cam.radius = 37; goal.radius = 37; cam.phi = 0.6; goal.phi = 0.6;
+  }
   tick();
 
   return { build, setSelected, focusZone, resetView, resize, dispose() { renderer.dispose(); } };
