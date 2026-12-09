@@ -214,15 +214,17 @@ textarea{resize:vertical;min-height:62px;line-height:1.5}
 
 /* ---------- mobile ---------- */
 @media (max-width:760px){
-  .brand-name{max-width:32vw;font-size:13.5px}
+  .brand-name{max-width:52vw;font-size:14px}
   #saveState{font-size:0;padding:7px 8px;gap:0}
   #saveState .dot{width:8px;height:8px}
   #map-mini{width:118px}
   .btn{padding:7px 9px;font-size:12.5px}
   .tb-actions{gap:5px}
-  .topbar{flex-wrap:nowrap;gap:8px;padding:9px 10px}
-  .tb-actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .topbar{flex-wrap:wrap;gap:6px 8px;padding:8px 10px}
+  .brand{flex:1 1 auto;min-width:0}
+  .tb-actions{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
   .tb-actions::-webkit-scrollbar{display:none}
+  .spacer{display:none}
   .brand-sub{display:none}
   .btn .lbl{display:none}
   .btn{padding:8px 10px}
