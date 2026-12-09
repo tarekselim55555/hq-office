@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>المقر الافتراضي</title>
+<meta name="description" content="مقر افتراضي ثلاثي الأبعاد لفريق الشركة: بطاقات الفريق، المهام، التسليم بين الأقسام، ولوحة اليوم.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111a2b'/%3E%3Cpath d='M18 46V20l14 14 14-14v26' stroke='%23d8a657' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">م</div>
+      <div class="brand-text">
+        <div class="brand-name" id="brandName">المقر</div>
+        <div class="brand-sub" id="brandSub">مقر افتراضي للفريق</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tb-actions">
+      <span class="chip" id="saveState"><span class="dot" style="background:#6b7c96"></span> جاري التحميل</span>
+      <button class="btn" id="btnToday" title="لوحة اليوم"><span>اليوم</span></button>
+      <button class="btn" id="btnTeam" title="الفريق"><span>الفريق</span></button>
+      <button class="btn" id="btnView" title="تبديل العرض"><span id="viewLbl">عرض 2D</span></button>
+      <button class="btn" id="btnSettings" title="الإعدادات"><span>الإعدادات</span></button>
+      <select id="roleSel" title="الدور" style="width:auto;padding:7px 8px;font-size:12.5px">
+        <option value="owner">المالك</option>
+        <option value="team">فريق</option>
+        <option value="client">عميل</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="scene"></canvas>
+    <div class="stage-hint">اسحب لتدوير المقر. اضغط على أي شخص أو قسم.</div>
+    <div id="map-mini">
+      <div class="map-title">خريطة المقر</div>
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+    <nav id="quicknav"></nav>
+    <section id="view2d" hidden></section>
+  </main>
+
+  <aside id="panel" hidden></aside>
+</div>
+<div id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
