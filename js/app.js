@@ -13,7 +13,8 @@ const view2dEl = document.getElementById('view2d');
 let office = null;
 let current = null;
 
-function S() { return store.state; }
+const EMPTY = { company: {}, departments: [], people: [], tasks: [], leads: [], projects: [], integrations: [] };
+function S() { return store.state || EMPTY; }
 
 function toast(msg, isErr) {
   const t = document.getElementById('toast');
@@ -25,6 +26,7 @@ function toast(msg, isErr) {
 }
 
 function setView(v) {
+  if (!store.state) { session.view = v; return; }
   session.view = v;
   session.save();
   const is3d = v === '3d';
@@ -84,6 +86,7 @@ function refreshCurrent() {
 }
 
 function rerenderAll() {
+  if (!store.state) return;
   renderTopbar(S(), session);
   renderNav(S(), session, go);
   if (session.view === '2d') render2D(S(), session);
