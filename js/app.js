@@ -31,11 +31,11 @@ function setView(v) {
   session.save();
   const is3d = v === '3d';
   document.getElementById('scene').style.display = is3d ? 'block' : 'none';
-  document.getElementById('map-mini').style.display = is3d ? 'block' : 'none';
-  document.getElementById('quicknav').style.display = is3d ? 'flex' : 'none';
+  document.getElementById('map-mini').style.display = is3d ? '' : 'none';
+  document.getElementById('quicknav').style.display = is3d ? '' : 'none';
   view2dEl.hidden = is3d;
   const hint = document.querySelector('.stage-hint');
-  if (hint) hint.style.display = is3d ? 'block' : 'none';
+  if (hint) hint.style.display = is3d ? '' : 'none';
   renderTopbar(S(), session);
   if (is3d) {
     if (office) office.resize();
