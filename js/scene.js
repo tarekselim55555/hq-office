@@ -589,6 +589,12 @@ export function createOffice(canvas, opts) {
     if (lastPortrait !== p) fitCamera();
   }
   window.addEventListener('resize', resize);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => resize());
+    ro.observe(canvas);
+  }
+  requestAnimationFrame(() => resize());
+  setTimeout(resize, 300);
 
   const clock = new THREE.Clock();
   function tick() {
