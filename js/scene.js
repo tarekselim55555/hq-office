@@ -576,7 +576,8 @@ export function createOffice(canvas, opts) {
   resize();
   const aspect0 = canvas.getBoundingClientRect().width / Math.max(canvas.getBoundingClientRect().height, 1);
   if (aspect0 < 0.8) {
-    cam.radius = 37; goal.radius = 37; cam.phi = 0.6; goal.phi = 0.6;
+    cam.radius = 50; goal.radius = 50; cam.phi = 0.5; goal.phi = 0.5;
+    cam.target.set(0, 0.4, -3); goal.target.set(0, 0.4, -3);
   }
   tick();
 
