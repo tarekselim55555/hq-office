@@ -471,50 +471,14 @@ export function createOffice(canvas, opts) {
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   }
 
-  const FRAME_PTS = [];
-  for (const x of [-15.2, 15.2]) {
-    FRAME_PTS.push(new THREE.Vector3(x, 5.2, -12.15));
-    FRAME_PTS.push(new THREE.Vector3(x, 0, -12.15));
-    FRAME_PTS.push(new THREE.Vector3(x, 0, 11.2));
-  }
-
-  function frameMetrics() {
-    cam.theta = goal.theta; cam.phi = goal.phi; cam.radius = goal.radius; cam.target.copy(goal.target);
-    applyCamera();
-    const v = new THREE.Vector3();
-    let ymin = 1e9, ymax = -1e9, xmax = 0;
-    for (const p of FRAME_PTS) {
-      v.copy(p).project(camera);
-      if (v.y < ymin) ymin = v.y;
-      if (v.y > ymax) ymax = v.y;
-      if (Math.abs(v.x) > xmax) xmax = Math.abs(v.x);
-    }
-    return { span: ymax - ymin, mid: (ymin + ymax) / 2, xmax };
-  }
-
   let lastPortrait = null;
   function fitCamera() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     const portrait = (w / h) < 0.85;
     lastPortrait = portrait;
     if (portrait) {
-      goal.theta = 0; goal.phi = 0.88;
-      goal.target.set(0, 1.2, -1.0);
-      goal.radius = 40;
-      const spanTarget = 1.62, xTarget = 1.12;
-      for (let pass = 0; pass < 3; pass++) {
-        let lo = 8, hi = 150;
-        for (let i = 0; i < 24; i++) {
-          goal.radius = (lo + hi) / 2;
-          const m = frameMetrics();
-          const score = Math.max(m.span / spanTarget, m.xmax / xTarget);
-          if (score > 1) lo = goal.radius; else hi = goal.radius;
-        }
-        goal.radius = (lo + hi) / 2;
-        const m = frameMetrics();
-        if (Math.abs(m.mid) < 0.015) break;
-        goal.target.z -= m.mid * goal.radius * 0.6;
-      }
+      goal.theta = 0; goal.phi = 0.95; goal.radius = 34;
+      goal.target.set(0, 1.4, -0.5);
     } else {
       goal.theta = 0; goal.phi = 0.72; goal.radius = 28;
       goal.target.set(0, 0.5, -1.4);
