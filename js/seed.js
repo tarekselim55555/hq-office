@@ -20,7 +20,8 @@ export function seedState() {
     { id: 'props', name: 'المقترحات', color: '#8b7be8' },
     { id: 'delivery', name: 'التسليم والتنفيذ', color: '#3fb8a6' },
     { id: 'commercial', name: 'التسويق والمبيعات', color: '#e0803e' },
-    { id: 'finance', name: 'المالية', color: '#48b978' }
+    { id: 'finance', name: 'المالية', color: '#48b978' },
+    { id: 'research', name: 'البحث والتقييم', color: '#c86b9c' }
   ];
 
   const people = [
@@ -82,7 +83,7 @@ export function seedState() {
       lastUpdate: { text: 'موقوف بقرار سليم', at: now }
     },
     {
-      id: 'mariam', name: 'مريم', title: 'تقييم الفرص', deptId: 'opps', kind: 'agent', status: 'paused',
+      id: 'mariam', name: 'مريم', title: 'تقييم الفرص', deptId: 'research', kind: 'agent', status: 'paused',
       responsibilities: ['تقييم كل فرصة بدرجة وأسباب', 'تقدير الجهد والمخاطر', 'توصية بدخول أو استبعاد'],
       deliverables: [{ what: 'تقييم مكتوب لكل فرصة', to: 'سليم' }],
       note: 'موقوفة لحد ما سليم يقول ابدأ.',
