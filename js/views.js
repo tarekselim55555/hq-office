@@ -105,6 +105,10 @@ export function renderSaveChip(mode, dirty, denied) {
     el.innerHTML = '<span class="dot" style="background:#e0a33e"></span> جاري الحفظ';
     return;
   }
+  if (mode === 'demo') {
+    el.innerHTML = '<span class="dot" style="background:#8b7be8"></span> نسخة تجريبية';
+    return;
+  }
   if (denied) {
     el.innerHTML = '<span class="dot" style="background:#e0563e"></span> التعديل متاح بعد تسجيل الدخول';
     return;
