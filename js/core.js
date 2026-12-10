@@ -170,6 +170,13 @@ export const store = {
   emit(evt) { this.listeners.forEach((f) => f(evt)); },
 
   async load(seedFn) {
+    if (!auth.signedIn) {
+      this.state = seedFn();
+      this.mode = 'demo';
+      this.updatedAt = null;
+      this.dirty = false;
+      return this.state;
+    }
     const headers = auth.headers();
     try {
       const res = await fetch(
@@ -189,9 +196,8 @@ export const store = {
       }
       return this.state;
     } catch (err) {
-      const raw = localStorage.getItem(LOCAL_KEY);
-      this.state = raw ? JSON.parse(raw) : seedFn();
-      this.mode = 'local';
+      this.state = seedFn();
+      this.mode = 'demo';
       return this.state;
     }
   },
@@ -205,6 +211,11 @@ export const store = {
 
   async saveNow() {
     if (!this.state) return;
+    if (this.mode === 'demo') {
+      this.dirty = false;
+      this.emit('saved', 'demo');
+      return;
+    }
     this.state.meta = this.state.meta || {};
     this.state.meta.updatedAt = new Date().toISOString();
     localStorage.setItem(LOCAL_KEY, JSON.stringify(this.state));
