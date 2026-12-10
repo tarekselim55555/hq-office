@@ -7,7 +7,7 @@
 <title>المقر الافتراضي</title>
 <meta name="description" content="مقر افتراضي ثلاثي الأبعاد لفريق الشركة: بطاقات الفريق، المهام، التسليم بين الأقسام، ولوحة اليوم.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111a2b'/%3E%3Cpath d='M18 46V20l14 14 14-14v26' stroke='%23d8a657' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <div id="app">
@@ -35,6 +35,12 @@
     </div>
   </header>
 
+  <div id="demoBar" hidden>
+    <span class="demo-tag">نسخة تجريبية</span>
+    <span class="demo-text">دي معاينة للعرض بس، مش مكتب الشركة الحقيقي. المكتب الحقيقي بيتفتح بعد تسجيل دخول المالك.</span>
+    <button class="btn sm" id="demoSignIn">دخول المالك</button>
+  </div>
+
   <main id="stage">
     <canvas id="scene"></canvas>
     <div class="stage-hint">اسحب لتدوير المقر. اضغط على أي شخص أو قسم.</div>
@@ -49,6 +55,6 @@
   <aside id="panel" hidden></aside>
 </div>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=15"></script>
+<script type="module" src="js/app.js?v=16"></script>
 </body>
 </html>
