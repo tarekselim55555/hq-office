@@ -1,12 +1,12 @@
 import { CONFIG, store, session, auth, esc, todayStr, STATUS, PERSON_STATUS, KIND, uid, fmtDate, relTime } from './core.js?v=15';
-import { seedState, day } from './seed.js?v=15';
+import { seedState, day } from './seed.js?v=16';
 import {
   deptOf, personOf, projectOf, deptName, personName, visibleTasks, canEdit, canStatus,
   renderTopbar, renderSaveChip, renderNav, render2D, kindChip
-} from './views.js?v=15';
-import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=15';
-import { settingsPanel, personForm, deptForm } from './settings.js?v=15';
-import { createOffice } from './scene.js?v=15';
+} from './views.js?v=16';
+import { personPanel, deptPanel, taskPanel, todayPanel, teamPanel, newTaskForm, editTaskForm } from './panels.js?v=16';
+import { settingsPanel, personForm, deptForm } from './settings.js?v=16';
+import { createOffice } from './scene.js?v=16';
 
 const panelEl = document.getElementById('panel');
 const view2dEl = document.getElementById('view2d');
@@ -441,10 +441,27 @@ document.addEventListener('submit', async (e) => {
   }
 });
 
+function updateDemoBar() {
+  const bar = document.getElementById('demoBar');
+  if (!bar) return;
+  bar.hidden = store.mode !== 'demo';
+}
+
+async function reloadOffice() {
+  await store.load(seedState);
+  store.denied = false;
+  updateDemoBar();
+  rerenderAll();
+  toast(store.mode === 'cloud' ? 'داخل على مكتب الشركة الحقيقي' : 'دي النسخة التجريبية');
+}
+
+const demoBtn = document.getElementById('demoSignIn');
+if (demoBtn) demoBtn.addEventListener('click', openAuth);
+
 auth.on(() => {
   authButtonLabel();
   renderSaveChip(store.mode, store.dirty, store.denied && !auth.signedIn);
-  if (auth.signedIn) { store.denied = false; store.mode = 'cloud'; store.saveNow(); }
+  if (auth.signedIn || store.mode === 'cloud') reloadOffice();
 });
 
 /* ---------- boot ---------- */
@@ -454,6 +471,7 @@ async function boot() {
   if (!auth.signedIn && auth.refresh) await auth.refreshSession();
   const state = await store.load(seedState);
   authButtonLabel();
+  updateDemoBar();
   renderSaveChip(store.mode, false, store.denied && !auth.signedIn);
   try {
     office = createOffice(document.getElementById('scene'), {
